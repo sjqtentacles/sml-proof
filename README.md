@@ -138,14 +138,14 @@ lib/github.com/sjqtentacles/
 examples/
   demo.sml      proof checking + sml-logic cross-checks
 test/
-  harness.sml / test.sml                     28 reference checks
+  harness.sml / test.sml                     34 reference checks
   entry.sml / main.sml
 tools/polybuild                              Poly/ML build wrapper
 ```
 
 ## Tests
 
-28 deterministic checks: classic propositional theorems with explicit
+34 deterministic checks: classic propositional theorems with explicit
 derivation trees — identity, conjunction commutativity, modus ponens, the K
 combinator `A → (B → A)`, hypothetical syllogism, ex falso, the **law of
 excluded middle** and **double-negation elimination** via classical reductio, a
