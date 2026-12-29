@@ -106,7 +106,7 @@ struct
                  (false, P.proves [A || B]
                     (P.OrE (P.Assume (A || B), A, P.Assume A, C, P.Assume C)) A)
 
-      val () = section "assumptions with the same pretty form stay de-duplicated"
+      val () = section "look-alike assumptions stay de-duplicated"
       fun conj [] = P.TrueI
         | conj [p] = P.Assume p
         | conj (p :: ps) = P.AndI (P.Assume p, conj ps)
@@ -118,7 +118,11 @@ struct
       val () = checkInt "under a connective"
                  (2, count [nt v1, nt L.TrueP, nt v1, nt L.TrueP])
       val () = checkString "sequent lists each once"
-                 ("1, 1 |- 1 & (1 & 1)", P.sequentToString (conj [L.TrueP, v1, L.TrueP]))
+                 ("\"1\", 1 |- 1 & (\"1\" & 1)",
+                  P.sequentToString (conj [L.TrueP, v1, L.TrueP]))
+      val concl = #2 (P.infer (conj [L.TrueP, v1, vAB, A & B]))
+      val () = checkBool "a printed conclusion reads back as itself"
+                 (true, P.propEq (L.parse (L.pretty concl)) concl)
       val () = checkString "ordinary assumptions keep their order"
                  ("A, A -> B, B |- B & (A & ((A -> B) & A))",
                   P.sequentToString (conj [B, A, A --> B, A]))
