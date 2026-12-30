@@ -105,6 +105,27 @@ struct
       val () = checkBool "OrE with mismatched case formula fails"
                  (false, P.proves [A || B]
                     (P.OrE (P.Assume (A || B), A, P.Assume A, C, P.Assume C)) A)
+
+      val () = section "look-alike assumptions stay de-duplicated"
+      fun conj [] = P.TrueI
+        | conj [p] = P.Assume p
+        | conj (p :: ps) = P.AndI (P.Assume p, conj ps)
+      fun count ps = List.length (#1 (P.infer (conj ps)))
+      val v1 = L.Var "1" and vAB = L.Var "A & B"
+      val () = checkInt "1, Var 1, 1" (2, count [L.TrueP, v1, L.TrueP])
+      val () = checkInt "Var 1, 1, Var 1" (2, count [v1, L.TrueP, v1])
+      val () = checkInt "A & B against Var (A & B)" (2, count [vAB, A & B, vAB, A & B])
+      val () = checkInt "under a connective"
+                 (2, count [nt v1, nt L.TrueP, nt v1, nt L.TrueP])
+      val () = checkString "sequent lists each once"
+                 ("\"1\", 1 |- 1 & (\"1\" & 1)",
+                  P.sequentToString (conj [L.TrueP, v1, L.TrueP]))
+      val concl = #2 (P.infer (conj [L.TrueP, v1, vAB, A & B]))
+      val () = checkBool "a printed conclusion reads back as itself"
+                 (true, P.propEq (L.parse (L.pretty concl)) concl)
+      val () = checkString "ordinary assumptions keep their order"
+                 ("A, A -> B, B |- B & (A & ((A -> B) & A))",
+                  P.sequentToString (conj [B, A, A --> B, A]))
     in
       Harness.run ()
     end
